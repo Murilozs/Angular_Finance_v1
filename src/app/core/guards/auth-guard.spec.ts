@@ -1,17 +1,16 @@
-import { TestBed } from '@angular/core/testing';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { CanActivateFn } from '@angular/router';
+import { AuthService } from '../services/auth';
 
-import { authGuard } from './auth-guard';
+export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
-describe('authGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => authGuard(...guardParameters));
+  if (authService.isAuthenticated()) {
+    return true;
+  }
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-  });
-
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
-  });
-});
+  router.navigate(['/login']);
+  return false;
+};
